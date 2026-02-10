@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>近代演劇史クイズ：全30問</title>
+    <style>
+        :root { --main-color: #8c2727; --sub-color: #5d1919; --bg-color: #fdfaf5; --correct-color: #28a745; --wrong-color: #dc3545; }
+        body { font-family: "Hiragino Mincho ProN", serif; background-color: var(--bg-color); margin: 0; padding: 15px; color: #333; -webkit-tap-highlight-color: transparent; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: var(--main-color); border-bottom: 3px double var(--main-color); padding-bottom: 10px; font-size: 1.5em; }
+        .intro { font-size: 0.85em; background: #fff8f8; padding: 12px; border-radius: 8px; margin-bottom: 25px; text-align: center; border: 1px dashed var(--main-color); }
+        .quiz-card { background: #fff; border: 1px solid #eee; padding: 15px; margin-bottom: 30px; border-radius: 12px; transition: 0.3s; }
+        .q-text { font-weight: bold; margin-bottom: 18px; font-size: 1.1em; line-height: 1.5; color: var(--sub-color); }
+        .option { display: block; width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #eee; border-radius: 10px; background: #fff; cursor: pointer; text-align: left; font-size: 1em; transition: 0.2s; line-height: 1.4; }
+        .option:active { background: #f0f0f0; transform: scale(0.98); }
+        .option.correct { background-color: #d4edda !important; border-color: var(--correct-color) !important; color: #155724; font-weight: bold; }
+        .option.wrong { background-color: #f8d7da !important; border-color: var(--wrong-color) !important; color: #721c24; }
+        .explanation { display: none; margin-top: 15px; padding: 12px; background: #f0f4ff; border-radius: 8px; font-size: 0.9em; color: #336; border-left: 5px solid #33c; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        #result-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 85%; max-width: 400px; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 0 100px rgba(0,0,0,0.6); z-index: 1000; text-align: center; border: 4px solid var(--main-color); }
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 999; }
+        .btn-retry { display: inline-block; padding: 15px 30px; background: var(--main-color); color: white; text-decoration: none; border-radius: 30px; margin-top: 20px; font-weight: bold; border: none; cursor: pointer; font-size: 1.1em; }
+        .score-val { font-size: 3em; color: var(--main-color); font-weight: bold; display: block; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+<div id="overlay"></div>
+<div class="container">
+    <h1>近代演劇史クイズ</h1>
+    <div class="intro">日本の演劇を「近代」へ変えた先駆者たち。その情熱を辿る全30問に挑戦！</div>
+    <div id="quiz-container"></div>
+</div>
+
+<div id="result-modal">
+    <h2 id="rank-title">検定結果</h2>
+    <span id="score-text" class="score-val"></span>
+    <p id="rank-msg" style="font-weight:bold;"></p>
+    <button class="btn-retry" onclick="window.scrollTo(0,0);location.reload();">最初からやり直す</button>
+</div>
+
+<script>
+const quizData = [
+    { q: "明治初期、演劇の内容を「勧善懲悪」にし、国民教化に資するよう政府が発した通達は？", a: ["「御諭」（おさとし）", "「御触」（おふれ）", "「御示」（おしめし）"], correct: 0, exp: "1872年、政府は演劇を単なる娯楽ではなく、道徳を教える場にしようとしました。" },
+    { q: "1878年に開場した「新富座」で、日本で初めて導入された近代的な照明設備は？", a: ["電気照明", "ガス灯", "石油ランプ"], correct: 1, exp: "ガス灯の導入により夜間興行が可能になり、軍楽隊の演奏など洋風の演出が行われました。" },
+    { q: "9代目市川団十郎が始めた、時代考証に厳格な改良歌舞伎の呼び名は？", a: ["散切物", "世話物", "活歴物"], correct: 2, exp: "「活きた歴史」を目指しましたが、生真面目すぎて面白みに欠けるとも評されました。" },
+    { q: "政治思想を広めるために始まった「壮士芝居」。その始まりとされる一座を大阪で組んだのは？", a: ["角藤定憲", "川上音二郎", "末松謙澄"], correct: 0, exp: "中江兆民の助言を受け、1888年に『耐忍之書生貞操佳人』などを上演しました。" },
+    { q: "川上音二郎が「オッペケペ節」で批判し、国民に植え付けようとしたものは何？", a: ["伝統への執着", "自由の種（政治思想）", "西洋への恐怖"], correct: 1, exp: "「政治の思想が欠乏だ」「心に自由の種をまけ」と歌い、大流行しました。" },
+    { q: "川上貞奴が、1899年の洋行を前に「洋行送別演劇」で初めて名乗った芸名は？", a: ["川上奴", "貞奴", "千歳"], correct: 1, exp: "大阪の中座での公演の際、この名前を初めて使用したといわれています。" },
+    { q: "川上一座がアメリカへ向けて出発した際、神戸港から乗り込んだ船の名前は？", a: ["タイタニック号", "ゲーリック号", "サスケハナ号"], correct: 1, exp: "1899年4月30日、一行19人で未知の興業へと旅立ちました。" },
+    { q: "サンフランシスコで、一座の売上金2000ドルを持ち逃げした人物の職業は？", a: ["役者", "弁護士", "船員"], correct: 1, exp: "弁護士の光瀬耕作に持ち逃げされ、一座はホテルを追い出される窮地に陥りました。" },
+    { q: "ボストンで音二郎たちに会い、イギリス公演を強く勧めたヨーロッパ3大女優の一人は？", a: ["サラ・ベルナール", "エレン・テリー", "エレオノラ・ドーゼ"], correct: 1, exp: "シェイクスピア役者ヘンリー・アービングと共に一座を高く評価しました。" },
+    { q: "音二郎がニューヨークの演劇学校を視察して、日本の「型」の教育との違いに驚いた点は？", a: ["観察をベースにした指導", "厳しい体罰", "派手なメイクの練習"], correct: 0, exp: "型を教えず、本物を観察して演じる教育方法に感銘を受けました。" },
+    { q: "パリ万博で客入りが悪かった際、プロモーターの助言で導入して大受けした演出は？", a: ["空中ブランコ", "腹切り（ハラキリ）", "噴水ショー"], correct: 1, exp: "リアルな「ハラキリ」のシーンが、西洋人の好奇心を強く刺激しました。" },
+    { q: "パリ万博での成功が認められ、フランス政府から音二郎に贈られたものは？", a: ["名誉市民称号", "オフィシェー・ド・アカデミー勲章", "凱旋門のレプリカ"], correct: 1, exp: "日本の演劇人が国際的に公式な勲章を受けた先駆的な例です。" },
+    { q: "音二郎が目指した「正劇（ドラマ）」とは、どのような演劇？", a: ["歌と踊りの劇", "セリフを中心とした演劇", "武士の歴史劇"], correct: 1, exp: "歌舞伎の様式を排した、近代的なセリフ劇の確立を目指しました。" },
+    { q: "1903年、川上貞奴が『オセロ』で演じた、日本初の女優としての役名は？", a: ["オフィーリア", "デズデモーナ", "ジュリエット"], correct: 1, exp: "このデズデモーナ役により、彼女は近代女優第1号となりました。" },
+    { q: "音二郎が興行改革として全廃した、入場料以外の不透明な料金の総称は？", a: ["中銭（なかせん）", "茶屋料", "御祝儀"], correct: 0, exp: "下足料や茶屋への支払いをなくし、切符一枚で観劇できる制度を作りました。" },
+    { q: "1903年の劇場改革で、音二郎が客席で新たに行わせた制限はどれ？", a: ["写真撮影の許可", "飲食の禁止", "立ち見の推奨"], correct: 1, exp: "芝居に集中できる環境を作るため、客席での飲食を禁じました。" },
+    { q: "1903年、音二郎が子供たちのために日本で初めて上演した劇のジャンルは？", a: ["お伽芝居（童話劇）", "人形劇", "サーカス劇"], correct: 0, exp: "子供向けの劇を上演し、無料招待も行うなど児童演劇の祖となりました。" },
+    { q: "1908年に設立された、貞奴が所長を務める日本初の女優養成機関は？", a: ["東京俳優養成所", "帝国女優養成所", "新演劇学院"], correct: 1, exp: "近代劇に不可欠な「女優」を育てるための画期的な学校でした。" },
+    { q: "音二郎が1910年に大阪に建設し、その舞台上で亡くなった西洋式劇場は？", a: ["明治座", "新富座", "帝国座"], correct: 2, exp: "借金返済のために身体を酷使し、自ら建てた劇場の舞台で48歳の生涯を終えました。" },
+    { q: "貞奴以前の「女役者（千歳米坡など）」が、近代女優第1号とされない理由は？", a: ["実力がなかったから", "女歌舞伎役者の流れだったから", "海外に行かなかったから"], correct: 1, exp: "新演劇の女優という定義において、貞奴が第1号とみなされます。" },
+    { q: "身長136センチ。ヨーロッパ、ロシア、アメリカで絶賛された日本人女優は？", a: ["プチト花子", "川上貞奴", "松井須磨子"], correct: 0, exp: "本名・太田ひさ。ロイ・フラーのプロデュースで世界的なスターとなりました。" },
+    { q: "彫刻家ロダンが、プチト花子をモデルに制作した有名なブロンズ像の題材は？", a: ["踊る姿", "死の首（表情）", "祈る手"], correct: 1, exp: "舞台で見せた迫真の「死の表情」に、ロダンは強く惹きつけられました。" },
+    { q: "ロシアのスタニスラフスキーが花子の演技を絶賛し、モスクワ芸術座で語った言葉は？", a: ["「美しい衣装だ」", "「本物のカタルシス（浄化）を経験した」", "「理解不能だ」"], correct: 1, exp: "近代演技理論の創始者が、彼女の身体表現に最高の賛辞を贈りました。" },
+    { q: "小山内薫がスタニスラフスキーに花子のことを聞かれ、「日本中の恥を背負った」と感じた理由は？", a: ["花子が借金をしていたから", "無名の踊り子が日本代表とされたから", "花子がロシア語を話せなかったから"], correct: 1, exp: "正統な演劇ではない「まがいもの」で評価されていると当時は感じたためです。" },
+    { q: "演出家メイエルホリドが、自らの身体訓練法において「思い出すべき存在」としたのは誰？", a: ["市川団十郎", "貞奴とハナコ", "ロイ・フラー"], correct: 1, exp: "彼女たちの変幻自在な身体所作を、演技の理想として挙げました。" },
+    { q: "1914年のロンドン紙が、花子の演技について「ヨーロッパの女優が羨む」とした点は？", a: ["豪華な宝石", "変幻自在の表情と身体表現力", "非常に高い声"], correct: 1, exp: "言葉の壁を超えて感情を伝える圧倒的な表現力が評価されました。" },
+    { q: "帰国後の花子を訪ねた高村光太郎が、彼女を評して使った言葉は？", a: ["伝説の怪物", "人をそらさぬ「をばさん」", "孤独な隠居"], correct: 1, exp: "晩年の彼女の、気取らないが凛とした風貌を表現しました。" },
+    { q: "1886年に伊藤博文の側近・末松謙澄らが結成した、演劇の近代化を目指す組織は？", a: ["日本演劇協会", "演劇改良会", "新演劇保存会"], correct: 1, exp: "脚本や劇場の改良を目的としましたが、わずか2年で消滅しました。" },
+    { q: "貞奴が引退後、名古屋で設立し経営者としても成功を収めた会社は？", a: ["川上鉄道", "川上絹布", "名古屋電気"], correct: 1, exp: "「川上絹布株式会社」を設立し、実業家としての才能も発揮しました。" },
+    { q: "川上音二郎が現在、「新派の祖」以上に「現代演劇の祖」と称される理由は？", a: ["海外で人気だったから", "興行制度と表現を根本から変えたから", "歌舞伎と仲が良かったから"], correct: 1, exp: "演劇を古い習慣から解放し、近代的な芸術へと引き上げた功績のためです。" }
+];
+
+let score = 0;
+let answered = 0;
+const container = document.getElementById('quiz-container');
+
+quizData.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `<div class="q-text">Q${idx+1}. ${item.q}</div>`;
+    
+    item.a.forEach((ans, ansIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.innerText = ans;
+        btn.onclick = function() {
+            if(this.parentNode.classList.contains('done')) return;
+            this.parentNode.classList.add('done');
+            
+            const expBox = this.parentNode.querySelector('.explanation');
+            expBox.style.display = 'block';
+            
+            if(ansIdx === item.correct) {
+                this.classList.add('correct');
+                score++;
+            } else {
+                this.classList.add('wrong');
+                this.parentNode.querySelectorAll('.option')[item.correct].classList.add('correct');
+            }
+            answered++;
+            
+            // 次の問題へスムーズにスクロール
+            setTimeout(() => {
+                const next = card.nextElementSibling;
+                if(next) next.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 500);
+
+            if(answered === quizData.length) {
+                setTimeout(finishQuiz, 1000);
+            }
+        };
+        card.appendChild(btn);
+    });
+    
+    const exp = document.createElement('div');
+    exp.className = 'explanation';
+    exp.innerText = "【解説】 " + item.exp;
+    card.appendChild(exp);
+    container.appendChild(card);
+});
+
+function finishQuiz() {
+    document.getElementById('overlay').style.display = 'block';
+    document.getElementById('result-modal').style.display = 'block';
+    document.getElementById('score-text').innerText = `${score} / ${quizData.length}`;
+    
+    let msg = "";
+    if(score === 30) msg = "完璧！あなたは現代演劇の伝道師です。";
+    else if(score >= 20) msg = "合格！先駆者たちの情熱がしっかり届いていますね。";
+    else if(score >= 10) msg = "演劇ファンへの第一歩。さらに深く歴史を覗いてみましょう。";
+    else msg = "もう一度、テキストを読み直して再挑戦だ！";
+    document.getElementById('rank-msg').innerText = msg;
+}
+</script>
+
+</body>
+</html>
